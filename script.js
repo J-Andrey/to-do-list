@@ -2,10 +2,10 @@ const input = document.getElementById("tarefa");
 const addTarefa = document.getElementById("addTarefa");
 const lista = document.getElementById("lista");
 
-// 🔥 carregar do localStorage
+// carregar
 let tarefas = JSON.parse(localStorage.getItem("tarefas")) || [];
 
-// salvar no localStorage
+// salvar
 function salvarTarefas() {
     localStorage.setItem("tarefas", JSON.stringify(tarefas));
 }
@@ -19,7 +19,10 @@ function adicionarTarefa() {
         return;
     }
 
-    tarefas.push(texto);
+    tarefas.push({
+        texto: texto,
+        concluida: false
+    });
 
     input.value = "";
 
@@ -34,7 +37,14 @@ function removerTarefa(index) {
     atualizarLista();
 }
 
-// atualizar lista
+// alternar concluído
+function toggleTarefa(index) {
+    tarefas[index].concluida = !tarefas[index].concluida;
+    salvarTarefas();
+    atualizarLista();
+}
+
+// renderizar
 function atualizarLista() {
     lista.innerHTML = "";
 
@@ -42,7 +52,17 @@ function atualizarLista() {
         const li = document.createElement("li");
 
         const texto = document.createElement("span");
-        texto.textContent = tarefa;
+        texto.textContent = tarefa.texto;
+
+        // 🔥 marcar concluída
+        if (tarefa.concluida) {
+            texto.classList.add("concluida");
+        }
+
+        // clicar no texto = concluir
+        texto.addEventListener("click", () => {
+            toggleTarefa(index);
+        });
 
         const btnRemover = document.createElement("button");
         btnRemover.textContent = "❌";
@@ -61,5 +81,5 @@ function atualizarLista() {
 // evento
 addTarefa.addEventListener("click", adicionarTarefa);
 
-// 🔥 carregar ao abrir página
+// iniciar
 atualizarLista();
